@@ -4,71 +4,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Grade Calculator</title>
+    <title>Grade Computation Calculator</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <div class="container">
+
         <header>
-            <h1>Student Grade Calculator</h1>
-            <p>Manage student grades easily</p>
+            <h1>Grade Computation Calculator</h1>
+            <p>Calculate your grades easily and accurately.</p>
         </header>
 
-        <section class="form-section">
-            <h2>Add Student</h2>
+        <main>
+            <section class="calculator-card">
 
-            <form id="gradeForm">
-                <input type="text" id="studentName" placeholder="Student Name" required>
+                <h2>Grade Settings</h2>
 
-                <div class="subjects">
-                    <input type="number" id="subject1" placeholder="Subject 1" min="0" max="100" required>
-                    <input type="number" id="subject2" placeholder="Subject 2" min="0" max="100" required>
-                    <input type="number" id="subject3" placeholder="Subject 3" min="0" max="100" required>
+                <div class="form-group">
+                    <label for="gradingSystem">Select Grading System</label>
+                    <select id="gradingSystem">
+                        <option value="percentage">Percentage System (0–100%)</option>
+                        <option value="college">College System (1.00–5.00)</option>
+                    </select>
+                    <p id="gradingInfo">
+                        Passing grade: 75% and above.
+                    </p>
                 </div>
 
-                <button type="submit">Add Student</button>
-            </form>
-        </section>
+                <div class="form-group">
+                    <label for="gradeCount">How many grades do you want to enter?</label>
+                    <input
+                        type="number"
+                        id="gradeCount"
+                        min="1"
+                        max="50"
+                        value="3"
+                        placeholder="Enter number of grades"
+                    >
+                </div>
 
-        <section class="summary">
-            <div class="summary-card">
-                <h3>Total Students</h3>
-                <p id="totalStudents">0</p>
-            </div>
+                <button type="button" id="generateBtn">
+                    Generate Grade Fields
+                </button>
 
-            <div class="summary-card">
-                <h3>Class Average</h3>
-                <p id="classAverage">0.00</p>
-            </div>
+                <div class="grades-section">
+                    <h2>Enter Your Grades</h2>
+                    <div id="gradeInputs" class="grade-inputs"></div>
+                </div>
 
-            <div class="summary-card">
-                <h3>Passed</h3>
-                <p id="totalPassed">0</p>
-            </div>
-        </section>
+                <button type="button" id="calculateBtn">
+                    Calculate Average
+                </button>
 
-        <section class="table-section">
-            <h2>Student Records</h2>
+                <button type="button" id="clearBtn" class="clear-btn">
+                    Clear All
+                </button>
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Subject 1</th>
-                            <th>Subject 2</th>
-                            <th>Subject 3</th>
-                            <th>Average</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+            </section>
 
-                    <tbody id="studentTable"></tbody>
-                </table>
-            </div>
-        </section>
+            <section class="result-card" id="resultCard" hidden>
+
+                <h2>Computation Results</h2>
+
+                <div class="result-item">
+                    <span>Number of Grades</span>
+                    <strong id="resultCount">0</strong>
+                </div>
+
+                <div class="result-item">
+                    <span>Total</span>
+                    <strong id="resultTotal">0</strong>
+                </div>
+
+                <div class="result-item">
+                    <span>Average</span>
+                    <strong id="resultAverage">0</strong>
+                </div>
+
+                <div class="result-item final-result">
+                    <span>Final Status</span>
+                    <strong id="resultStatus">-</strong>
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer>
+            <p>Grade Computation Calculator &copy; 2026</p>
+        </footer>
+
     </div>
 
     <script src="script.js"></script>
