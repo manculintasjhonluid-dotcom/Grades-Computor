@@ -1,122 +1,160 @@
 
-const gradeForm = document.getElementById("gradeForm");
-const studentTable = document.getElementById("studentTable");
+const gradingSystem = document.getElementById("gradingSystem");
+const gradeCount = document.getElementById("gradeCount");
+const generateBtn = document.getElementById("generateBtn");
+const calculateBtn = document.getElementById("calculateBtn");
+const clearBtn = document.getElementById("clearBtn");
+const gradeInputs = document.getElementById("gradeInputs");
+const gradingInfo = document.getElementById("gradingInfo");
+const resultCard = document.getElementById("resultCard");
 
-let students = JSON.parse(localStorage.getItem("students")) || [];
+function getGradingSettings() {
+    if (gradingSystem.value === "percentage") {
+        return {
+            min: 0,
+            max: 100,
+            step: 0.01,
+            passingGrade: 75,
+            label: "%",
+            description: "Passing grade: 75% and above."
+        };
+    }
 
-function saveStudents() {
-    localStorage.setItem("students", JSON.stringify(students));
+    return {
+        min: 1,
+        max: 5,
+        step: 0.01,
+        passingGrade: 3,
+        label: "",
+        description: "Passing grade: 1.00 to 3.00. Grades above 3.00 are failing."
+    };
 }
 
-function displayStudents() {
-    studentTable.innerHTML = "";
+function generateGradeFields() {
+    const count = Number(gradeCount.value);
 
-    students.forEach((student, index) => {
-        const row = document.createElement("tr");
-
-        const values = [
-            student.name,
-            student.subject1,
-            student.subject2,
-            student.subject3,
-            student.average.toFixed(2)
-        ];
-
-        values.forEach(value => {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.appendChild(cell);
-        });
-
-        const statusCell = document.createElement("td");
-        statusCell.textContent = student.average >= 75 ? "Passed" : "Failed";
-        statusCell.className = student.average >= 75 ? "pass" : "fail";
-        row.appendChild(statusCell);
-
-        const actionCell = document.createElement("td");
-        const deleteButton = document.createElement("button");
-
-        deleteButton.textContent = "Delete";
-        deleteButton.className = "delete-btn";
-
-        deleteButton.addEventListener("click", () => {
-            deleteStudent(index);
-        });
-
-        actionCell.appendChild(deleteButton);
-        row.appendChild(actionCell);
-
-        studentTable.appendChild(row);
-    });
-
-    updateSummary();
-}
-
-function updateSummary() {
-    const totalStudents = students.length;
-
-    const totalAverage = students.reduce((sum, student) => {
-        return sum + student.average;
-    }, 0);
-
-    const passedStudents = students.filter(student => {
-        return student.average >= 75;
-    }).length;
-
-    const classAverage = totalStudents > 0
-        ? totalAverage / totalStudents
-        : 0;
-
-    document.getElementById("totalStudents").textContent = totalStudents;
-
-    document.getElementById("classAverage").textContent =
-        classAverage.toFixed(2);
-
-    document.getElementById("totalPassed").textContent = passedStudents;
-}
-
-gradeForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const name = document.getElementById("studentName").value.trim();
-
-    const subject1 = Number(document.getElementById("subject1").value);
-    const subject2 = Number(document.getElementById("subject2").value);
-    const subject3 = Number(document.getElementById("subject3").value);
-
-    if (
-        name === "" ||
-        ![subject1, subject2, subject3].every(grade =>
-            Number.isFinite(grade) && grade >= 0 && grade <= 100
-        )
-    ) {
-        alert("Please enter a valid name and grades from 0 to 100.");
+    if (!Number.isInteger(count) || count < 1 || count > 50) {
+        alert("Please enter a number between 1 and 50.");
         return;
     }
 
-    const average = (subject1 + subject2 + subject3) / 3;
+    const settings = getGradingSettings();
 
-    const student = {
-        name,
-        subject1,
-        subject2,
-        subject3,
-        average
-    };
+    gradeInputs.innerHTML = "";
 
-    students.push(student);
+    for (let i = 1; i <= count; i++) {
+        const field = document.createElement("div");
+        field.className = "grade-field";
 
-    saveStudents();
-    displayStudents();
+        const label = document.createElement("label");
+        label.textContent = "Grade " + i;
 
-    gradeForm.reset();
-});
+        const input = document.createElement("input");
+        input.type = "number";
+        input.className = "grade-value";
+        input.min = settings.min;
+        input.max = settings.max;
+        input.step = settings.step;
+        input.placeholder = "Enter grade";
+        input.required = true;
 
-function deleteStudent(index) {
-    students.splice(index, 1);
+        field.appendChild(label);
+        field.appendChild(input);
 
-    saveStudents();
-    displayStudents();
+        gradeInputs.appendChild(field);
+    }
+
+    resultCard.hidden = true;
 }
 
-displayStudents();
+function updateGradingInfo() {
+    const settings = getGradingSettings();
+
+    gradingInfo.textContent = settings.description;
+
+    generateGradeFields();
+}
+
+function calculateGrades() {
+    const inputs = document.querySelectorAll(".grade-value");
+    const settings = getGradingSettings();
+
+    if (inputs.length === 0) {
+        alert("Please generate your grade fields first.");
+        return;
+    }
+
+    const grades = [];
+
+    for (const input of inputs) {
+        const value = input.value.trim();
+
+        if (value === "") {
+            alert("Please fill in all grade fields.");
+            input.focus();
+            return;
+        }
+
+        const grade = Number(value);
+
+        if (
+            !Number.isFinite(grade) ||
+            grade < settings.min ||
+            grade > settings.max
+        ) {
+            alert(
+                "Please enter grades between " +
+                settings.min + " and " + settings.max + "."
+            );
+
+            input.focus();
+            return;
+        }
+
+        grades.push(grade);
+    }
+
+    const total = grades.reduce((sum, grade) => sum + grade, 0);
+    const average = total / grades.length;
+
+    let passed;
+
+    if (gradingSystem.value === "percentage") {
+        passed = average >= 75;
+    } else {
+        passed = average <= 3.00;
+    }
+
+    document.getElementById("resultCount").textContent = grades.length;
+
+    document.getElementById("resultTotal").textContent =
+        total.toFixed(2) + settings.label;
+
+    document.getElementById("resultAverage").textContent =
+        average.toFixed(2) + settings.label;
+
+    const status = document.getElementById("resultStatus");
+
+    status.textContent = passed ? "PASSED" : "FAILED";
+    status.className = passed ? "passed" : "failed";
+
+    resultCard.hidden = false;
+}
+
+function clearCalculator() {
+    gradeCount.value = 3;
+    gradeInputs.innerHTML = "";
+    resultCard.hidden = true;
+
+    updateGradingInfo();
+}
+
+generateBtn.addEventListener("click", generateGradeFields);
+
+calculateBtn.addEventListener("click", calculateGrades);
+
+clearBtn.addEventListener("click", clearCalculator);
+
+gradingSystem.addEventListener("change", updateGradingInfo);
+
+generateGradeFields();
