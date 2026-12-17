@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Student Grade Calculator</h1>
+            <p>Manage student grades easily</p>
+        </header>
+
+        <section class="form-section">
+            <h2>Add Student</h2>
+
+            <form id="gradeForm">
+                <input type="text" id="studentName" placeholder="Student Name" required>
+
+                <div class="subjects">
+                    <input type="number" id="subject1" placeholder="Subject 1" min="0" max="100" required>
+                    <input type="number" id="subject2" placeholder="Subject 2" min="0" max="100" required>
+                    <input type="number" id="subject3" placeholder="Subject 3" min="0" max="100" required>
+                </div>
+
+                <button type="submit">Add Student</button>
+            </form>
+        </section>
+
+        <section class="summary">
+            <div class="summary-card">
+                <h3>Total Students</h3>
+                <p id="totalStudents">0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Class Average</h3>
+                <p id="classAverage">0.00</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Passed</h3>
+                <p id="totalPassed">0</p>
+            </div>
+        </section>
+
+        <section class="table-section">
+            <h2>Student Records</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Subject 1</th>
+                            <th>Subject 2</th>
+                            <th>Subject 3</th>
+                            <th>Average</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTable"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
